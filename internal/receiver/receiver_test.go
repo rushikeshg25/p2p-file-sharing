@@ -148,11 +148,27 @@ func assertNoOutputFiles(t *testing.T, dir string, destination string) {
 	if _, err := os.Stat(destination); !os.IsNotExist(err) {
 		t.Fatalf("destination exists after failure: %v", err)
 	}
-	matches, err := filepath.Glob(filepath.Join(dir, ".received.bin.part-*"))
+	matches, err := filepath.Glob(filepath.Join(dir, ".p2p.part-*"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(matches) != 0 {
 		t.Fatalf("temporary files remain: %v", matches)
+	}
+}
+
+func TestReceiveLongDestinationName(t *testing.T) {
+	port, senderErr := startTestSender(t, func(conn net.Conn) error {
+		return sendHeaderAndData(conn, "empty", 0, 0, nil)
+	})
+	destination := filepath.Join(t.TempDir(), strings.Repeat("a", 250))
+	if err := NewReceiver("127.0.0.1", port, destination).Receive(); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-senderErr; err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(destination); err != nil {
+		t.Fatal(err)
 	}
 }

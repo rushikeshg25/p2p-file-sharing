@@ -83,7 +83,7 @@ func (r *Receiver) ReceiveContext(ctx context.Context) error {
 	fmt.Println("Original filename", header.Name)
 
 	destinationDir := filepath.Dir(r.FileName)
-	tempPattern := "." + filepath.Base(r.FileName) + ".part-*"
+	tempPattern := ".p2p.part-*"
 	file, err := os.CreateTemp(destinationDir, tempPattern)
 	if err != nil {
 		return fmt.Errorf("create temporary output file: %w", err)
